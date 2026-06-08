@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大V舆情分析</title>
+<script src="/vue.global.js"></script>
+<style>
+:root{--bg:#FAFAF8;--bg2:#FFF;--bg3:#F7F5F2;--bgh:#F0EDE8;--text:#1a1a1a;--t2:#555;--t3:#999;--t4:#c0bdb8;--bdr:#E5E1DB;--bdr2:#F0EDE8;--accent:#C2702A;--accent-h:#A85D1F;--accent-bg:#FFF7ED;--green:#0B8457;--green-bg:#ECFDF5;--red:#C2392D;--red-bg:#FEF2F2;--blue:#2563EB;--blue-bg:#EFF6FF;--amber:#B45309;--sh:0 1px 3px rgba(0,0,0,.04);--r:12px;--rs:10px;--rx:8px;--sw:260px}
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;font-size:14px}
+[v-cloak]{display:none}::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:3px}
+.app{display:flex;height:100vh;overflow:hidden}
+.side{width:var(--sw);min-width:var(--sw);background:var(--bg3);border-right:1px solid var(--bdr2);display:flex;flex-direction:column}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.top{padding:14px 28px;border-bottom:1px solid var(--bdr2);background:var(--bg2);display:flex;align-items:center;gap:14px;min-height:52px}
+.cnt{flex:1;overflow-y:auto;padding:24px 28px}
+.s-hd{padding:18px 22px 14px;border-bottom:1px solid var(--bdr2)}.s-hd h1{font-size:17px;font-weight:600}.s-hd p{font-size:12px;color:var(--t3);margin-top:3px}
+.nav{padding:10px 14px}
+.ni{padding:10px 14px;border-radius:var(--rs);font-size:14px;font-weight:500;color:var(--t2);cursor:pointer;display:flex;align-items:center;gap:10px;transition:all .12s}
+.ni:hover{background:var(--bgh);color:var(--text)}.ni.active{background:var(--bg2);color:var(--accent);box-shadow:var(--sh)}
+.ni .ic{width:20px;text-align:center;font-size:16px}
+.nd{height:1px;background:var(--bdr2);margin:10px 14px}
+.ns{padding:10px 14px 6px;font-size:11.5px;font-weight:600;color:var(--t4);text-transform:uppercase;letter-spacing:.05em}
+.s-ls{flex:1;overflow-y:auto;padding:0 14px 14px}
+.sc{padding:10px 12px;border-radius:var(--rs);margin-bottom:5px;border:1px solid transparent}
+.sc:hover{background:var(--bgh);border-color:var(--bdr2)}
+.sc .nm{font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px}
+.sc .mt{font-size:11.5px;color:var(--t3);margin-top:3px}
+.s-bt{padding:14px;border-top:1px solid var(--bdr2)}
+.btn{padding:10px 20px;border-radius:var(--rs);font-size:14px;font-weight:500;cursor:pointer;border:none;transition:all .12s;display:inline-flex;align-items:center;gap:6px}
+.bp{background:var(--accent);color:#fff}.bp:hover{background:var(--accent-h)}.bp:disabled{opacity:.45;cursor:not-allowed}
+.bs{background:var(--bg3);color:var(--t2);border:1px solid var(--bdr)}.bs:hover{background:var(--bgh)}
+.bg{background:transparent;color:var(--t2)}.bg:hover{background:var(--bgh)}
+.bd{background:var(--red-bg);color:var(--red)}.bd:hover{background:#FEE2E2}
+.bsm{padding:7px 14px;font-size:13px}
+.in{padding:10px 14px;border:1px solid var(--bdr);border-radius:var(--rs);font-size:14px;background:var(--bg2);color:var(--text);outline:none;transition:border .12s;width:100%}
+.in:focus{border-color:var(--accent)}.in::placeholder{color:var(--t4)}
+.sel{padding:8px 12px;border:1px solid var(--bdr);border-radius:var(--rs);font-size:13px;background:var(--bg2);color:var(--t2);cursor:pointer}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500}
+.chip-a{background:var(--accent-bg);color:var(--accent)}.chip-b{background:var(--blue-bg);color:var(--blue)}.chip-m{background:var(--bg3);color:var(--t3)}
+.badge{display:inline-block;padding:3px 10px;border-radius:5px;font-size:12px;font-weight:500}
+.b-看好{background:#ECFDF5;color:#0B8457}.b-看空{background:#FEF2F2;color:#C2392D}.b-中性{background:#F3F4F6;color:#6B7280}.b-讨论{background:#EFF6FF;color:#2563EB}
+.pl{font-size:11px;padding:2px 8px;border-radius:4px;font-weight:600}.p-xq{background:#E8F4FD;color:#1E80FF}.p-bl{background:#FDE8EF;color:#FB7299}
+.tbs{display:flex;gap:4px}
+.tb{padding:6px 14px;border-radius:var(--rx);font-size:13px;cursor:pointer;border:1px solid var(--bdr);background:var(--bg2);color:var(--t2);transition:all .12s;font-weight:500}
+.tb:hover{background:var(--bgh)}.tb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.card{background:var(--bg2);border:1px solid var(--bdr2);border-radius:var(--r);box-shadow:var(--sh);padding:16px 20px;margin-bottom:12px}
+.card-h{font-size:15px;font-weight:600;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--bg2);border:1px solid var(--bdr2);border-radius:var(--rs);padding:14px;text-align:center}
+.stat-l{font-size:12px;color:var(--t3)}.stat-v{font-size:20px;font-weight:600;margin-top:2px}
+.stat-v.red{color:var(--red)}.stat-v.green{color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:10px 14px;font-weight:500;color:var(--t3);font-size:12px;border-bottom:1px solid var(--bdr2)}
+td{padding:10px 14px;border-bottom:1px solid var(--bdr2)}tr:hover{background:var(--bgh)}
+.post{padding:12px 16px;border-bottom:1px solid var(--bdr2);cursor:pointer;transition:background .1s}
+.post:hover{background:var(--bgh)}.post.sel{background:var(--accent-bg)}
+.post .hd{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.post .bd{font-size:13.5px;color:var(--t2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.post .ft{display:flex;gap:8px;margin-top:4px;font-size:12px;color:var(--t4)}
+.split{display:flex;flex:1;overflow:hidden}
+.split-l{width:42%;border:1px solid var(--bdr2);border-radius:var(--r) 0 0 var(--r);background:var(--bg2);display:flex;flex-direction:column}
+.split-r{width:58%;border:1px solid var(--bdr2);border-left:none;border-radius:0 var(--r) var(--r) 0;background:var(--bg2);overflow-y:auto;padding:16px}
+.step{display:flex;gap:8px;padding:9px 12px;border-radius:var(--rs);margin-bottom:4px;font-size:13px}
+.st-run{background:var(--blue-bg)}.st-ok{background:var(--green-bg)}.st-err{background:var(--red-bg)}.st-wait{background:var(--bg3);color:var(--t4)}
+.toast{padding:10px 16px;border-radius:var(--rs);font-size:13px;margin-top:8px}
+.toast-ok{background:var(--green-bg);color:var(--green)}.toast-err{background:var(--red-bg);color:var(--red)}
+.live{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.bbar{position:sticky;bottom:0;background:var(--bg2);border-top:1px solid var(--bdr2);padding:10px 16px;display:flex;align-items:center;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.toast-f{position:fixed;bottom:20px;right:20px;padding:12px 20px;border-radius:var(--rs);font-size:13px;font-weight:500;z-index:9999;box-shadow:var(--sh);animation:fadeInUp .3s}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.sb{padding:6px 28px;background:var(--bg3);border-top:1px solid var(--bdr2);font-size:11px;color:var(--t3);display:flex;align-items:center;gap:16px}
+</style>
+</head>
+<body>
+<div id="app" v-cloak class="app">
+<aside class="side">
+  <div class="s-hd"><h1>大V舆情分析</h1><p>监控投资大V · 智能选股辅助</p></div>
+  <nav class="nav">
+    <div v-for="t in tabs" :key="t.id" :class="['ni', tab===t.id?'active':'']" @click="tab=t.id"><span class="ic">{{t.icon}}</span>{{t.label}}</div>
+  </nav>
+  <div class="s-ls">
+    <div class="ns">关注博主</div>
+    <div v-if="!bloggers.length" style="padding:12px;font-size:11px;color:var(--t4);text-align:center">请在「博主管理」添加</div>
+    <div v-for="b in bloggers" :key="b.id" class="sc">
+      <div class="nm"><span :class="['pl','p-'+(b.platform==='bilibili'?'bl':'xq')]">{{pl(b.platform)}}</span>{{b.blogger_name}}</div>
+      <div class="mt">{{b.follower_count?fmtNum(b.follower_count)+'粉丝':''}}</div>
+    </div>
+  </div>
+  <div class="s-bt"><div style="font-size:11px;color:var(--t3);text-align:center">{{bloggers.length}} 位博主</div></div>
+</aside>
+<div class="main">
+  <div class="top">
+    <span style="font-size:15px;font-weight:600">{{curTab?.icon}} {{curTab?.label}}<span v-if="analyzing" class="live" style="margin-left:8px"></span></span>
+    <div style="margin-left:auto;font-size:12px;color:var(--t3);display:flex;gap:12px">
+      <span v-if="tab==='posts'">{{postsTotal}} 条</span>
+      <span v-if="tab==='scorer'">{{scData.length}} 位博主</span>
+      <span v-if="rt" style="color:var(--green)"><span class="live"></span> 实时</span>
+    </div>
+  </div>
+  <div class="cnt">
+    <!-- 博主管理 -->
+    <div v-if="tab==='bloggers'">
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <input v-model="newUrl" class="in" placeholder="粘贴博主主页 URL（雪球/B站）..." @keyup.enter="addByUrl" style="flex:1">
+        <button @click="addByUrl" class="btn bp" :disabled="loading">{{loading?'添加中...':'添加博主'}}</button>
+      </div>
+      <div v-if="error" class="toast toast-err" style="margin-bottom:12px">{{error}}</div>
+      <div class="grid3">
+        <div v-for="b in bloggers" :key="b.id" class="card" style="display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between"><span style="font-weight:600">{{b.blogger_name}}</span><span :class="['pl','p-'+(b.platform==='bilibili'?'bl':'xq')]">{{pl(b.platform)}}</span></div>
+          <div style="font-size:11px;color:var(--t3)">{{fmtNum(b.follower_count)}}粉丝{{b.last_fetched_at?' · 采集过':''}}</div>
+          <div style="display:flex;gap:4px;margin-top:auto">
+            <select v-model="bHours" class="sel" style="flex:1"><option :value="24">1天</option><option :value="72">3天</option><option :value="168">7天</option><option :value="720">30天</option></select>
+            <button @click="analyzeB(b.blogger_id)" class="btn bsm bp">分析</button>
+            <button @click="delB(b.id)" class="btn bsm bd">删除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- 帖子浏览器 -->
+    <div v-if="tab==='posts'" class="split">
+      <div class="split-l">
+        <div style="padding:8px 12px;border-bottom:1px solid var(--bdr2);display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+          <select v-model="pf.bloggerId" @change="loadPosts(1)" class="sel"><option value="">全部博主</option><option v-for="b in bloggers" :value="b.blogger_id">{{b.blogger_name}}</option></select>
+          <select v-model="pf.type" @change="loadPosts(1)" class="sel"><option value="">帖子+评论</option><option value="post">仅帖子</option><option value="comment">仅评论</option></select>
+          <div class="tbs"><button v-for="o in topts" :key="o.h" :class="['tb',pf.hours===o.h?'on':'']" @click="pf.hours=o.h;loadPosts(1)">{{o.l}}</button></div>
+        </div>
+        <div style="flex:1;overflow-y:auto">
+          <div v-if="!posts.length" style="text-align:center;padding:40px;color:var(--t4)">暂无数据</div>
+          <div v-for="p in posts" :key="p.id" :class="['post',selPost?.id===p.id?'sel':'']" @click="selPost=p;loadCmt()">
+            <div class="hd">
+              <input type="checkbox" :value="p.id" v-model="selIds" @click.stop style="width:14px;height:14px">
+              <span style="font-size:12px;font-weight:500">{{p.blogger_name}}</span>
+              <span :class="['pl','p-'+(p.platform==='bilibili'?'bl':'xq')]" style="font-size:9px">{{pl(p.platform)}}</span>
+              <span v-if="p.reply_to" class="chip chip-b" style="font-size:10px">评论</span>
+              <span style="font-size:11px;color:var(--t4);margin-left:auto">{{ft(p.publish_time)}}</span>
+            </div>
+            <div class="bd">{{p.content}}</div>
+            <div class="ft"><span v-if="p.likes">👍{{p.likes}}</span></div>
+          </div>
+        </div>
+        <div class="bbar">
+          <span style="font-size:12px;color:var(--t3)">已选{{selIds.length}} · {{postsTotal}}条{{postsTotalPages}}页</span>
+          <button @click="selIds=posts.map(p=>p.id)" class="btn bsm bg">全选</button>
+          <div style="flex:1"></div>
+          <button @click="postsPage>1&&loadPosts(postsPage-1)" class="btn bsm bs" :disabled="postsPage<=1">上一页</button>
+          <span style="font-size:12px;color:var(--t3)">{{postsPage}}/{{postsTotalPages}}</span>
+          <button @click="postsPage<postsTotalPages&&loadPosts(postsPage+1)" class="btn bsm bs" :disabled="postsPage>=postsTotalPages">下一页</button>
+          <button @click="doAnalyze" class="btn bsm bp" :disabled="!selIds.length||analyzing">{{analyzing?'分析中...':'分析选中'}}</button>
+        </div>
+      </div>
+      <div class="split-r">
+        <div v-if="analyzing||(steps.length&&!results.length&&!summary)">
+          <div class="card-h">分析进度</div>
+          <div v-for="(s,i) in steps" :key="i" :class="['step','st-'+s.s]">
+            <span>{{{done:'✅',running:'⏳',error:'❌',pending:'⬜'}[s.s]}}</span>
+            <div style="flex:1"><div style="font-weight:500">{{s.l}}</div><div v-if="s.d" style="font-size:11px;color:var(--t2)">{{s.d}}</div></div>
+          </div>
+          <div v-if="thinking" class="card" style="margin-top:12px"><div style="font-size:11px;color:var(--t3);margin-bottom:4px">🧠 思维链</div><pre style="font-size:11.5px;color:var(--t2);white-space:pre-wrap;font-family:monospace;max-height:300px;overflow-y:auto">{{thinking}}</pre></div>
+        </div>
+        <div v-else-if="results.length||summary">
+          <div v-if="results.length" style="margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span class="card-h" style="margin:0">个股信号 ({{results.length}})</span><button @click="submitDSA" class="btn bsm bp" :disabled="!selR.length||dsaLoading">{{dsaLoading?'提交中...':'送入分析('+selR.length+')'}}</button></div>
+            <table><thead><tr><th><input type="checkbox" @change="selR=$event.target.checked?results.map(r=>r.stock_code):[]" style="width:14px;height:14px"></th><th>代码</th><th>态度</th><th>提及</th><th>论点</th><th>板块</th></tr></thead>
+            <tbody><tr v-for="r in results"><td><input type="checkbox" :value="r.stock_code" v-model="selR" style="width:14px;height:14px"></td><td style="font-family:monospace">{{r.stock_code}}</td><td><span :class="['badge b-'+r.attitude]">{{r.attitude}}</span></td><td>{{r.mention_count}}次</td><td style="font-size:12px">{{(r.key_points||[])[0]||''}}</td><td><span class="chip chip-m">{{r.board_type}}</span></td></tr></tbody></table>
+          </div>
+          <div v-if="summary" class="card"><div class="card-h">舆论趋势</div><pre style="font-size:12px;color:var(--t2);white-space:pre-wrap;line-height:1.7">{{summary}}</pre></div>
+        </div>
+        <div v-else-if="selPost">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:12px"><span style="font-weight:500">{{selPost.blogger_name}}</span><span :class="['pl','p-'+(selPost.platform==='bilibili'?'bl':'xq')]">{{pl(selPost.platform)}}</span><span style="font-size:11px;color:var(--t4);margin-left:auto">{{ft(selPost.publish_time)}}</span></div>
+          <div style="font-size:14px;line-height:1.7;white-space:pre-wrap;margin-bottom:16px">{{selPost.content}}</div>
+          <div style="display:flex;gap:10px;font-size:12px;color:var(--t4);border-top:1px solid var(--bdr2);padding-top:7px"><span v-if="selPost.likes">👍 {{selPost.likes}}</span><a v-if="selPost.post_url" :href="selPost.post_url" target="_blank" style="color:var(--blue)">原文→</a></div>
+          <div style="border-top:1px solid var(--bdr2);padding-top:12px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;color:var(--t3)">评论区</span><button v-if="!cmts.length&&!cmtLoad" @click="loadCmt" class="btn bsm bg" style="color:var(--blue);font-size:11px">加载评论</button><span v-if="cmtLoad" style="font-size:12px;color:var(--t4)">加载中...</span></div>
+            <div v-for="c in cmts" :key="c.content" style="background:var(--bg3);border-radius:7px;padding:6px 10px;margin-bottom:4px"><span style="font-size:12px;font-weight:500">{{c.author}}</span><span style="font-size:12px;color:var(--t2);margin-left:5px">{{c.content}}</span></div>
+          </div>
+        </div>
+        <div v-else style="text-align:center;padding:50px;color:var(--t4);font-size:12px">点击帖子查看详情<br>勾选后分析</div>
+      </div>
+    </div>
+    <!-- 分析结果 -->
+    <div v-if="tab==='results'">
+      <div style="display:flex;gap:8px;margin-bottom:16px;align-items:center">
+        <button @click="fullAnalyze" class="btn bp" :disabled="analyzing">{{analyzing?'分析中...':'全量分析'}}</button>
+        <div class="tbs"><button v-for="o in topts" :key="o.h" :class="['tb',snapH===o.h?'on':'']" @click="snapH=o.h;loadSnap()">{{o.l}}</button></div>
+      </div>
+      <div v-if="!results.length&&!summary" style="text-align:center;padding:40px;color:var(--t4)">暂无结果</div>
+      <div v-if="results.length" class="card">
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px"><span class="card-h" style="margin:0">{{results.length}} 只个股</span><button @click="submitDSA" class="btn bsm bp" :disabled="!selR.length||dsaLoading">送入分析({{selR.length}})</button></div>
+        <table><thead><tr><th><input type="checkbox" @change="selR=$event.target.checked?results.map(r=>r.stock_code):[]" style="width:14px;height:14px"></th><th>代码</th><th>态度</th><th>置信度</th><th>提及</th><th>论点</th><th>板块</th></tr></thead>
+        <tbody><tr v-for="r in results"><td><input type="checkbox" :value="r.stock_code" v-model="selR" style="width:14px;height:14px"></td><td style="font-family:monospace">{{r.stock_code}}</td><td><span :class="['badge b-'+r.attitude]">{{r.attitude}}</span></td><td>{{(r.confidence*100).toFixed(0)}}%</td><td>{{r.mention_count}}次</td><td style="font-size:12px">{{(r.key_points||[])[0]||'-'}}</td><td><span class="chip chip-m">{{r.board_type}}</span></td></tr></tbody></table>
+      </div>
+      <div v-if="summary" class="card"><div class="card-h">舆论趋势</div><pre style="font-size:12px;color:var(--t2);white-space:pre-wrap;line-height:1.7">{{summary}}</pre></div>
+    </div>
+    <!-- 排行 -->
+    <div v-if="tab==='ranking'">
+      <div style="display:flex;gap:8px;margin-bottom:14px;align-items:center">
+        <div class="tbs"><button v-for="o in topts" :key="o.h" :class="['tb',rankH===o.h?'on':'']" @click="rankH=o.h;loadRank()">{{o.l}}</button></div>
+        <button @click="loadRank" class="btn bsm bs">刷新</button>
+      </div>
+      <div v-if="!rankData.length" style="text-align:center;padding:40px;color:var(--t4)">暂无排行数据</div>
+      <div v-else class="card">
+        <table><thead><tr><th style="width:50px">排名</th><th>代码</th><th>名称</th><th>提及</th><th>看多</th><th>看空</th><th>看多率</th><th>博主</th><th>板块</th></tr></thead>
+        <tbody><tr v-for="(r,i) in rankData" :key="r.stock_code">
+          <td style="font-weight:600" :style="{color:i<3?'var(--accent)':'var(--t3)'}">{{i+1}}</td>
+          <td style="font-family:monospace;font-size:12px">{{r.stock_code}}</td>
+          <td>{{r.stock_name||'-'}}</td>
+          <td style="font-weight:500">{{r.mention_count}}次</td>
+          <td style="color:var(--green)">{{r.bullish_count}}</td>
+          <td style="color:var(--red)">{{r.bearish_count}}</td>
+          <td><div style="display:flex;align-items:center;gap:4px"><div style="flex:1;height:6px;border-radius:3px;background:var(--green-bg);overflow:hidden"><div :style="{width:r.bullish_rate+'%',background:'var(--green)',height:'100%',borderRadius:'3px'}"></div></div><span style="font-size:11px;font-weight:600" :style="{color:r.bullish_rate>=70?'var(--green)':r.bullish_rate<=30?'var(--red)':'var(--t2)'}">{{r.bullish_rate}}%</span></div></td>
+          <td>{{r.blogger_count}}位</td>
+          <td><span class="chip chip-m">{{r.board_type}}</span></td>
+        </tr></tbody></table>
+      </div>
+    </div>
+    <!-- 博主评分 -->
+    <div v-if="tab==='scorer'">
+      <div style="display:flex;gap:8px;margin-bottom:14px;align-items:center">
+        <button @click="runPipeline" class="btn bp" :disabled="scLoad">{{scLoad?'运行中...':'一键运行流水线'}}</button>
+        <div class="tbs"><button v-for="o in [{d:7,l:'7天'},{d:30,l:'30天'}]" :key="o.d" :class="['tb',scP===o.d?'on':'']" @click="scP=o.d;loadSc()">{{o.l}}</button></div>
+        <span v-if="scMsg" style="font-size:12px;color:var(--t3);margin-left:auto">{{scMsg}}</span>
+      </div>
+      <div v-if="scData.length" class="card">
+        <div class="card-h">博主排名 ({{scData.length}}位)</div>
+        <table><thead><tr><th>排名</th><th>博主</th><th>评分</th><th>命中</th><th>提及</th><th>最近命中</th><th>操作</th></tr></thead>
+        <tbody><tr v-for="(s,i) in scData" :key="s.blogger_id">
+          <td style="font-weight:600">{{['🥇','🥈','🥉'][i]||(i+1)}}</td>
+          <td><span style="font-weight:500">{{s.blogger_name}}</span></td>
+          <td><span style="font-size:16px;font-weight:600" :style="{color:s.total_score>=50?'var(--red)':s.total_score>=20?'var(--amber)':'var(--t4)'}">{{s.total_score}}</span></td>
+          <td :style="{color:s.hit_count>0?'var(--red)':'var(--t4)'}">{{s.hit_count}}</td>
+          <td>{{s.mention_count}}</td>
+          <td><span v-if="s.last_hit_days_ago<999">{{s.last_hit_days_ago}}天前</span><span v-else style="color:var(--t4)">-</span></td>
+          <td><button @click="extProfile(s.blogger_id)" class="btn bsm bg" style="color:var(--blue)">画像</button></td>
+        </tr></tbody></table>
+      </div>
+      <div v-if="selProf" class="card" style="margin-top:12px">
+        <div style="display:flex;justify-content:space-between"><span class="card-h" style="margin:0">{{selProf.blogger_name}} — 投资画像</span><button @click="selProf=null" class="btn bsm bg">×</button></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:13px;margin-top:8px">
+          <div><span style="font-size:11px;color:var(--t3)">板块</span><div style="margin-top:3px;display:flex;gap:3px"><span v-for="s in (selProf.profile?.sectors||[])" class="chip chip-b">{{s}}</span></div></div>
+          <div><span style="font-size:11px;color:var(--t3)">风格</span><div style="margin-top:3px">{{selProf.profile?.style||'-'}}</div></div>
+          <div><span style="font-size:11px;color:var(--t3)">周期</span><div style="margin-top:3px">{{selProf.profile?.hold_period||'-'}}</div></div>
+          <div><span style="font-size:11px;color:var(--t3)">风险</span><div style="margin-top:3px">{{selProf.profile?.risk_level||'-'}}</div></div>
+        </div>
+      </div>
+      <div v-if="!scData.length&&!scLoad" style="text-align:center;padding:40px;color:var(--t4)">暂无数据，点击「一键运行流水线」</div>
+    </div>
+    <!-- 设置 -->
+    <div v-if="tab==='settings'" style="max-width:480px">
+      <div class="card"><div class="card-h">LLM 模型配置</div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div><label style="font-size:12px;color:var(--t3);display:block;margin-bottom:4px">API Base URL</label><input v-model="cfg.url" class="in"></div>
+          <div><label style="font-size:12px;color:var(--t3);display:block;margin-bottom:4px">API Key</label><input v-model="cfg.key" type="password" class="in"><div v-if="cfg.masked" style="font-size:10px;color:var(--t4);margin-top:2px">当前: {{cfg.masked}}</div></div>
+          <div><label style="font-size:12px;color:var(--t3);display:block;margin-bottom:4px">Model</label><input v-model="cfg.model" class="in"></div>
+          <div style="display:flex;gap:6px;padding-top:2px"><button @click="testCfg" class="btn bs" :disabled="cfgTest">{{cfgTest?'测试中...':'测试连接'}}</button><button @click="saveCfg" class="btn bp">保存</button><span v-if="cfgRes" :style="{color:cfgRes.ok?'var(--green)':'var(--red)',fontSize:'12px',marginLeft:'8px'}">{{cfgRes.ok?'✓ '+cfgRes.reply:'✗ '+cfgRes.message}}</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sb"><span>大V舆情分析 v1.0</span><span>|</span><span>数据源: 雪球 · B站</span><span>|</span><span v-if="rt"><span class="live"></span> 实时采集中</span><span v-else>实时已停止</span><span>|</span><span>帖子{{posts.length}} · 博主{{bloggers.length}}</span></div>
+</div>
+<div v-if="toastVis" :class="['toast-f', toastTyp==='ok'?'toast-ok':'toast-err']">{{toastTyp==='ok'?'✅ ':''}}{{toastMsg}}</div>
+</div>
+
+<script>
+const{createApp,ref,reactive,watch,onUnmounted,computed}=Vue;
+createApp({setup(){
+let toastT=null;const toastMsg=ref('');const toastTyp=ref('ok');const toastVis=ref(false);
+function toast(m,t='ok',d=3000){toastMsg.value=m;toastTyp.value=t;toastVis.value=true;if(toastT)clearTimeout(toastT);toastT=setTimeout(()=>toastVis.value=false,d)}
+
+const A='/api',tab=ref('bloggers');
+const tabs=[{id:'bloggers',label:'博主管理',icon:'👥'},{id:'posts',label:'帖子浏览器',icon:'📋'},{id:'results',label:'分析结果',icon:'📊'},{id:'ranking',label:'股票排行',icon:'🏆'},{id:'scorer',label:'博主评分',icon:'⭐'},{id:'settings',label:'设置',icon:'⚙️'}];
+const curTab=computed(()=>tabs.find(t=>t.id===tab.value));
+const topts=[{h:24,l:'1天'},{h:72,l:'3天'},{h:168,l:'7天'},{h:720,l:'30天'}];
+const pl=p=>({xueqiu:'雪球',bilibili:'B站'})[p]||p;
+const fmtNum=n=>n>=1e4?(n/1e4).toFixed(1)+'万':(n||0);
+const ft=t=>{if(!t)return'';const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):`${d.getMonth()+1}/${d.getDate()} ${d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}`};
+
+// === 博主 ===
+const bloggers=ref([]),newUrl=ref(''),loading=ref(false),error=ref(''),bHours=ref(24);
+const loadB=async()=>{bloggers.value=(await(await fetch(`${A}/bloggers`)).json()).bloggers||[]};
+const addByUrl=async()=>{if(!newUrl.value.trim())return;loading.value=true;error.value='';try{const r=await fetch(`${A}/bloggers/url`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:newUrl.value.trim()})});const d=await r.json();if(!r.ok){error.value=d.detail||'失败';return}newUrl.value='';await loadB();toast('博主添加成功')}catch(e){error.value='网络错误'}finally{loading.value=false}};
+const delB=async id=>{if(!confirm('确定删除？'))return;await fetch(`${A}/bloggers/${id}`,{method:'DELETE'});await loadB();toast('已删除')};
+const analyzeB=async bid=>{analyzing.value=true;try{const r=await fetch(`${A}/opinion/analyze-bloggers`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({blogger_ids:[bid],hours:bHours.value})});const d=await r.json();if(!r.ok){toast(d.detail||'失败','err');return}results.value=d.results||[];summary.value=d.sentiment||'';tab.value='results';toast('分析完成')}catch(e){toast('失败','err')}finally{analyzing.value=false}};
+
+// === 帖子 ===
+const posts=ref([]),selPost=ref(null),selIds=ref([]),pf=reactive({bloggerId:'',type:'',hours:24});
+const postsTotal=ref(0),postsPage=ref(1),postsTotalPages=computed(()=>Math.ceil(postsTotal.value/30)||1);
+const loadPosts=async(p)=>{postsPage.value=p||1;const q=new URLSearchParams({limit:'30',offset:String((postsPage.value-1)*30)});if(pf.bloggerId)q.set('blogger_id',pf.bloggerId);if(pf.type)q.set('type',pf.type);if(pf.hours)q.set('hours',pf.hours);const d=await(await fetch(`${A}/opinion/posts?${q}`)).json();posts.value=d.posts||[];postsTotal.value=d.total||0};
+const cmts=ref([]),cmtLoad=ref(false);
+const loadCmt=async()=>{if(!selPost.value?.post_id)return;cmtLoad.value=true;cmts.value=[];try{cmts.value=(await(await fetch(`${A}/opinion/comments/${selPost.value.post_id}`)).json()).comments||[]}catch(e){}finally{cmtLoad.value=false}};
+watch(selPost,()=>{cmts.value=[]});
+
+// === 分析 ===
+const results=ref([]),snapH=ref(24),summary=ref(''),analyzing=ref(false),steps=ref([]),thinking=ref('');
+const selR=ref([]),dsaMsg=ref(''),dsaLoading=ref(false);
+const doAnalyze=async()=>{if(!selIds.value.length)return;analyzing.value=true;steps.value=[];thinking.value='';results.value=[];summary.value='';
+const a=(l,s,d,t)=>steps.value.push({l,s,d:d||'',t:t||null});
+try{a('准备','running',`${selIds.value.length}条帖子`);await new Promise(r=>setTimeout(r,200));steps.value[steps.value.length-1].s='done';
+a('LLM分析','running','MiMo...');const t0=Date.now();const r=await fetch(`${A}/opinion/analyze-posts`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({post_ids:selIds.value})});const el=((Date.now()-t0)/1e3).toFixed(1);const d=await r.json();
+if(!r.ok){steps.value[steps.value.length-1].s='error';steps.value[steps.value.length-1].d=d.detail;toast(d.detail||'失败','err');return}
+steps.value[steps.value.length-1].s='done';steps.value[steps.value.length-1].t=el;
+const st=d.results||[];a('个股提取','done',st.length?`发现${st.length}只`:'无',0);
+if(d.sentiment){thinking.value=d.sentiment;a('舆论总结','done','',0)}
+a('完成','done','',0);results.value=st;summary.value=d.sentiment||'';toast(`完成：${st.length}只个股`)}catch(e){a('失败','error',e.message,0);toast('失败','err')}finally{analyzing.value=false}};
+const fullAnalyze=async()=>{analyzing.value=true;try{await fetch(`${A}/opinion/analyze`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});await loadSnap();toast('分析完成')}catch(e){toast('失败','err')}finally{analyzing.value=false}};
+const loadSnap=async()=>{results.value=(await(await fetch(`${A}/opinion/snapshot?hours=${snapH.value}`)).json()).results||[]};
+const submitDSA=async()=>{if(!selR.value.length)return;dsaLoading.value=true;try{const r=await fetch(`${A}/opinion/submit-to-dsa`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({stock_codes:selR.value})});const d=await r.json();const ok=Object.values(d.results||{}).filter(v=>v.status==='submitted').length;toast(`已提交${ok}只`);selR.value=[]}catch(e){toast('失败','err')}finally{dsaLoading.value=false}};
+
+// === 排行 ===
+const rankH=ref(24),rankData=ref([]);
+const loadRank=async()=>{const d=await(await fetch(`${A}/ranking?hours=${rankH.value}`)).json();rankData.value=d.rankings||[];toast(`${d.rankings?.length||0}只股票`,'ok')};
+
+// === 评分 ===
+const scP=ref(7),scData=ref([]),scLoad=ref(false),scMsg=ref(''),mkt=ref(null),selProf=ref(null);
+const loadSc=async()=>{try{scData.value=(await(await fetch(`${A}/scorer/scores?period=${scP.value}`)).json()).scores||[]}catch(e){}};
+const runPipeline=async()=>{scLoad.value=true;scMsg.value='拉取涨停板...';try{await fetch(`${A}/scorer/limit-up/scan`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});scMsg.value='提取提及...';await fetch(`${A}/scorer/mentions/scan`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"hours":720}'});scMsg.value='命中扫描...';await fetch(`${A}/scorer/hit-scan`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});scMsg.value='加载评分...';await loadSc();scMsg.value='完成';toast('流水线完成')}catch(e){scMsg.value='失败: '+e.message;toast('失败','err')}finally{scLoad.value=false}};
+const extProfile=async bid=>{try{const d=await(await fetch(`${A}/scorer/profile/${bid}`,{method:'POST'})).json();const b=scData.value.find(s=>s.blogger_id===bid);selProf.value={blogger_id:bid,blogger_name:b?.blogger_name||'',profile:d}}catch(e){}};
+
+// === 排行加载 ===
+watch(tab,async t=>{if(t==='scorer')await loadSc();if(t==='ranking')await loadRank()});
+
+// === 设置 ===
+const cfg=reactive({url:'',key:'',model:'mimo-v2.5-pro',masked:''}),cfgTest=ref(false),cfgRes=ref(null);
+const loadCfg=async()=>{const d=await(await fetch(`${A}/config`)).json();cfg.url=d.api_base_url||'';cfg.model=d.model||'mimo-v2.5-pro';cfg.masked=d.api_key_masked||''};
+const saveCfg=async()=>{const b={api_base_url:cfg.url,api_key:cfg.key,model:cfg.model};if(!b.api_key)delete b.api_key;const r=await(await fetch(`${A}/config`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})).json();toast(r.message||'已保存');await loadCfg()};
+const testCfg=async()=>{cfgTest.value=true;cfgRes.value=null;try{cfgRes.value=await(await fetch(`${A}/config/test`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({api_base_url:cfg.url,api_key:cfg.key,model:cfg.model})})).json();cfgRes.value.ok=cfgRes.value.status==='ok'}catch(e){cfgRes.value={ok:false,message:'网络错误'}}finally{cfgTest.value=false}};
+
+onUnmounted(()=>{});
+fetch(`${A}/health`).then(()=>{loadB();loadPosts(1)});
+
+return{toastMsg,toastTyp,toastVis,tab,tabs,curTab,topts,pl,fmtNum,ft,bloggers,newUrl,loading,error,bHours,loadB,addByUrl,delB,analyzeB,posts,selPost,selIds,pf,postsTotal,postsPage,postsTotalPages,loadPosts,cmts,cmtLoad,loadCmt,results,snapH,summary,analyzing,steps,thinking,selR,dsaMsg,dsaLoading,doAnalyze,fullAnalyze,loadSnap,submitDSA,rankH,rankData,loadRank,scP,scData,scLoad,scMsg,mkt,selProf,loadSc,runPipeline,extProfile,cfg,cfgTest,cfgRes,loadCfg,saveCfg,testCfg,toast};
+}}).mount('#app');
+</script>
+</body>
+</html>
