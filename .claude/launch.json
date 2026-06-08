@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "大V舆情分析 - Python 本地",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["main.py"],
+      "port": 8001
+    },
+    {
+      "name": "大V舆情分析 - Docker",
+      "runtimeExecutable": "docker",
+      "runtimeArgs": ["compose", "-f", "docker-compose.yml", "up", "-d", "--build"],
+      "port": 8001
+    }
+  ]
+}
