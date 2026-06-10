@@ -127,6 +127,7 @@ td{padding:10px 14px;border-bottom:1px solid var(--bdr2)}tr:hover{background:var
           <select v-model="pf.bloggerId" @change="loadPosts(1)" class="sel"><option value="">全部博主</option><option v-for="b in bloggers" :value="b.blogger_id">{{b.blogger_name}}</option></select>
           <select v-model="pf.type" @change="loadPosts(1)" class="sel"><option value="">帖子+评论</option><option value="post">仅帖子</option><option value="comment">仅评论</option></select>
           <div class="tbs"><button v-for="o in topts" :key="o.h" :class="['tb',pf.hours===o.h?'on':'']" @click="pf.hours=o.h;loadPosts(1)">{{o.l}}</button></div>
+          <button @click="fetchNewPosts" class="btn bsm bp" :disabled="fetching">{{fetching?'采集中...':'采集新帖'}}</button>
         </div>
         <div style="flex:1;overflow-y:auto">
           <div v-if="!posts.length" style="text-align:center;padding:40px;color:var(--t4)">暂无数据</div>
@@ -290,6 +291,8 @@ const analyzeB=async bid=>{analyzing.value=true;try{const r=await fetch(`${A}/op
 const posts=ref([]),selPost=ref(null),selIds=ref([]),pf=reactive({bloggerId:'',type:'',hours:24});
 const postsTotal=ref(0),postsPage=ref(1),postsTotalPages=computed(()=>Math.ceil(postsTotal.value/30)||1);
 const loadPosts=async(p)=>{postsPage.value=p||1;const q=new URLSearchParams({limit:'30',offset:String((postsPage.value-1)*30)});if(pf.bloggerId)q.set('blogger_id',pf.bloggerId);if(pf.type)q.set('type',pf.type);if(pf.hours)q.set('hours',pf.hours);const d=await(await fetch(`${A}/opinion/posts?${q}`)).json();posts.value=d.posts||[];postsTotal.value=d.total||0};
+const fetching=ref(false);
+const fetchNewPosts=async()=>{fetching.value=true;try{await fetch(`${A}/opinion/fetch`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});await loadPosts(1);toast('采集完成')}catch(e){toast('采集失败','err')}finally{fetching.value=false}};
 const cmts=ref([]),cmtLoad=ref(false);
 const loadCmt=async()=>{if(!selPost.value?.post_id)return;cmtLoad.value=true;cmts.value=[];try{cmts.value=(await(await fetch(`${A}/opinion/comments/${selPost.value.post_id}`)).json()).comments||[]}catch(e){}finally{cmtLoad.value=false}};
 watch(selPost,()=>{cmts.value=[]});
@@ -332,7 +335,7 @@ const testCfg=async()=>{cfgTest.value=true;cfgRes.value=null;try{cfgRes.value=aw
 onUnmounted(()=>{});
 fetch(`${A}/health`).then(()=>{loadB();loadPosts(1)});
 
-return{toastMsg,toastTyp,toastVis,tab,tabs,curTab,topts,pl,fmtNum,ft,bloggers,newUrl,loading,error,bHours,loadB,addByUrl,delB,analyzeB,posts,selPost,selIds,pf,postsTotal,postsPage,postsTotalPages,loadPosts,cmts,cmtLoad,loadCmt,results,snapH,summary,analyzing,steps,thinking,selR,dsaMsg,dsaLoading,doAnalyze,fullAnalyze,loadSnap,submitDSA,rankH,rankData,loadRank,scP,scData,scLoad,scMsg,mkt,selProf,loadSc,runPipeline,extProfile,cfg,cfgTest,cfgRes,loadCfg,saveCfg,testCfg,toast};
+return{toastMsg,toastTyp,toastVis,tab,tabs,curTab,topts,pl,fmtNum,ft,bloggers,newUrl,loading,error,bHours,loadB,addByUrl,delB,analyzeB,posts,selPost,selIds,pf,postsTotal,postsPage,postsTotalPages,loadPosts,cmts,cmtLoad,loadCmt,fetching,fetchNewPosts,results,snapH,summary,analyzing,steps,thinking,selR,dsaMsg,dsaLoading,doAnalyze,fullAnalyze,loadSnap,submitDSA,rankH,rankData,loadRank,scP,scData,scLoad,scMsg,mkt,selProf,loadSc,runPipeline,extProfile,cfg,cfgTest,cfgRes,loadCfg,saveCfg,testCfg,toast};
 }}).mount('#app');
 </script>
 </body>
